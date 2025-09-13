@@ -61,6 +61,11 @@ async def whatsapp_webhook(request: Request):
         # Send reply
         if response.get("response") or response.get("question"):
             reply_text = response.get("response") or response.get("question")
+            
+            # Log the response type and content for debugging
+            logger.info(f"📤 Sending {response.get('response_type', 'unknown')} response to {phone_number}")
+            logger.debug(f"Response content: {reply_text[:100]}...")
+            
             await send_baileys_message(phone_number, reply_text)
             logger.info(f"✅ Sent WhatsApp reply to {phone_number}")
 
@@ -68,7 +73,9 @@ async def whatsapp_webhook(request: Request):
             "status": "success",
             "message_id": message_id,
             "session_id": session_id,
-            "response_type": response.get("response_type", "unknown")
+            "response_type": response.get("response_type", "unknown"),
+            "ai_mode": response.get("ai_mode", False),
+            "flow_completed": response.get("flow_completed", False)
         }
 
     except Exception as e:

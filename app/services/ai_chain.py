@@ -21,15 +21,9 @@ from langchain.schema.output_parser import StrOutputParser  # type: ignore
 
 # 🔑 Carregar variáveis de ambiente
 load_dotenv()
-
 # Configure logging
 logger = logging.getLogger(__name__)
-
 # Global conversation memories
-conversation_memories: Dict[str, ConversationBufferWindowMemory] = {}
-
-
-class AIOrchestrator:
     """
     AI Orchestrator usando LangChain + Gemini.
     """
@@ -39,15 +33,7 @@ class AIOrchestrator:
         self.system_prompt = None
         self.chain = None
         self._initialize_llm()
-        self._load_system_prompt()
-        self._setup_chain()
-
-    def _initialize_llm(self):
         """Inicializa o LLM Gemini via LangChain."""
-        api_key = os.getenv("GEMINI_API_KEY")
-        if not api_key:
-            raise ValueError("❌ GEMINI_API_KEY não encontrado no .env")
-
         self.llm = ChatGoogleGenerativeAI(
             model="gemini-1.5-flash",
             google_api_key=api_key,

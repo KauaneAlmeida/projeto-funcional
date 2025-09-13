@@ -255,6 +255,7 @@ class BaileysWhatsAppBot {
             const payload = { from, message, messageId, timestamp: new Date().toISOString(), platform: 'whatsapp' };
 
             console.log('🔄 Forwarding message to FastAPI webhook:', webhookUrl);
+            console.log('📨 Message preview:', message.substring(0, 50) + (message.length > 50 ? '...' : ''));
             
             // Use node-fetch or built-in fetch (Node 18+)
             const fetch = globalThis.fetch || require('node-fetch');
@@ -264,8 +265,15 @@ class BaileysWhatsAppBot {
                 body: JSON.stringify(payload)
             });
             
-            if (response.ok) console.log('✅ Message forwarded to FastAPI successfully');
-            else console.error('❌ Failed to forward message to FastAPI:', response.status);
+            if (response.ok) {
+                console.log('✅ Message forwarded to FastAPI successfully');
+                const responseData = await response.json();
+                console.log('📋 FastAPI response type:', responseData.response_type || 'unknown');
+            } else {
+                console.error('❌ Failed to forward message to FastAPI:', response.status);
+                const errorText = await response.text();
+                console.error('Error details:', errorText);
+            }
         } catch (error) {
             console.error('❌ Error forwarding message to webhook:', error);
         }
@@ -274,6 +282,7 @@ class BaileysWhatsAppBot {
     async sendMessage(to, message) {
         if (!this.isConnected || !this.sock) throw new Error('WhatsApp not connected');
         try {
+            console.log('📤 Sending WhatsApp message:', message.substring(0, 100) + (message.length > 100 ? '...' : ''));
             const result = await this.sock.sendMessage(to, { text: message });
             console.log('✅ Message sent successfully:', result.key.id);
             return result.key.id;
